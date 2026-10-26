@@ -2,15 +2,20 @@ import type { Metadata } from 'next'
 import React from 'react'
 import { SiteFooter } from '@/components/layout/SiteFooter'
 import { DraftModeTools } from '@/components/preview/DraftModeTools'
+import { serverURL } from '@/lib/preview'
+import { siteName, siteTagline } from '@/lib/seo'
 import { cormorant, mulish } from './fonts'
 import './globals.css'
 
+// Standard för sidor som inte sätter egen metadata (t.ex. 404). Övriga använder src/lib/metadata.ts.
 export const metadata: Metadata = {
+  metadataBase: new URL(serverURL),
   title: {
-    default: 'Nästegården Snickerier',
-    template: '%s – Nästegården Snickerier',
+    default: siteName,
+    template: `%s – ${siteName}`,
   },
-  description: 'Handbyggda bord i massivt trä.',
+  description: `${siteTagline}.`,
+  openGraph: { type: 'website', locale: 'sv_SE', siteName },
 }
 
 export default function RootLayout(props: { children: React.ReactNode }) {

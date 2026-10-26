@@ -39,7 +39,22 @@ export const Settings: GlobalConfig = {
           fields: [
             { name: 'email', type: 'email', label: 'E-post', required: true },
             { name: 'phone', type: 'text', label: 'Telefon' },
-            { name: 'location', type: 'text', label: 'Ort' },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'streetAddress',
+                  type: 'text',
+                  label: 'Gatuadress',
+                  admin: {
+                    description:
+                      'Valfri. Visas inte på sidorna men skickas till Google som företagsinformation (syns i sidans källkod). Lämna tomt om adressen inte ska vara offentlig.',
+                  },
+                },
+                { name: 'postalCode', type: 'text', label: 'Postnummer' },
+                { name: 'location', type: 'text', label: 'Ort' },
+              ],
+            },
             { name: 'orgNumber', type: 'text', label: 'Organisationsnummer' },
           ],
         },

@@ -1,5 +1,6 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { resendAdapter } from '@payloadcms/email-resend'
+import { seoPlugin } from '@payloadcms/plugin-seo'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { sv } from '@payloadcms/translations/languages/sv'
 import path from 'path'
@@ -16,6 +17,8 @@ import { Submissions } from './collections/Submissions'
 import { Users } from './collections/Users'
 import { WoodTypes } from './collections/WoodTypes'
 import { Settings } from './globals/Settings'
+import { serverURL } from './lib/preview'
+import { seoDefaults } from './lib/seo'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -73,5 +76,15 @@ export default buildConfig({
       })
     : undefined,
   sharp,
-  plugins: [],
+  plugins: [
+    // Fälten läggs till manuellt som flik (src/fields/seo.ts); pluginet står för
+    // "Generera"-knapparna och förhandsvisningen av Google-resultatet
+    seoPlugin({
+      generateTitle: ({ doc, collectionSlug }) => seoDefaults(collectionSlug, doc)?.title ?? '',
+      generateDescription: ({ doc, collectionSlug }) =>
+        seoDefaults(collectionSlug, doc)?.description ?? '',
+      generateURL: ({ doc, collectionSlug }) =>
+        `${serverURL}${seoDefaults(collectionSlug, doc)?.path ?? '/'}`,
+    }),
+  ],
 })

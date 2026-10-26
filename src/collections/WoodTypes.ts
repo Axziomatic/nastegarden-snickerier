@@ -1,6 +1,8 @@
 import type { CollectionConfig } from 'payload'
 import { authenticatedOrPublished } from '../access'
+import { seoTab } from '../fields/seo'
 import { slug } from '../fields/slug'
+import { unpublishedNotice } from '../fields/unpublishedNotice'
 import { revalidateOnPublish } from '../hooks/revalidate'
 import { paths, previewUrl } from '../lib/preview'
 import type { WoodType } from '../payload-types'
@@ -26,31 +28,44 @@ export const WoodTypes: CollectionConfig = {
     maxPerDoc: 25,
   },
   fields: [
+    unpublishedNotice,
     { name: 'name', type: 'text', label: 'Namn', required: true },
-    { name: 'image', type: 'upload', relationTo: 'media', label: 'Bild' },
     {
-      name: 'summary',
-      type: 'textarea',
-      label: 'Kort text',
-      required: true,
-      maxLength: 500,
-      admin: { description: 'Visas på kortet på Virket-sidan' },
-    },
-    { name: 'description', type: 'richText', label: 'Beskrivning' },
-    {
-      name: 'properties',
-      type: 'array',
-      label: 'Egenskaper',
-      labels: { singular: 'Egenskap', plural: 'Egenskaper' },
-      admin: { description: 'T.ex. "Hårdhet – Hård" eller "Färg – Ljust gulbrun"' },
-      fields: [
+      type: 'tabs',
+      tabs: [
         {
-          type: 'row',
+          // Namnlös flik – fälten ligger kvar på toppnivå i datan
+          label: 'Innehåll',
           fields: [
-            { name: 'label', type: 'text', label: 'Egenskap', required: true },
-            { name: 'value', type: 'text', label: 'Värde', required: true },
+            { name: 'image', type: 'upload', relationTo: 'media', label: 'Bild' },
+            {
+              name: 'summary',
+              type: 'textarea',
+              label: 'Kort text',
+              required: true,
+              maxLength: 500,
+              admin: { description: 'Visas på kortet på Virket-sidan' },
+            },
+            { name: 'description', type: 'richText', label: 'Beskrivning' },
+            {
+              name: 'properties',
+              type: 'array',
+              label: 'Egenskaper',
+              labels: { singular: 'Egenskap', plural: 'Egenskaper' },
+              admin: { description: 'T.ex. "Hårdhet – Hård" eller "Färg – Ljust gulbrun"' },
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    { name: 'label', type: 'text', label: 'Egenskap', required: true },
+                    { name: 'value', type: 'text', label: 'Värde', required: true },
+                  ],
+                },
+              ],
+            },
           ],
         },
+        seoTab,
       ],
     },
     slug('name'),
