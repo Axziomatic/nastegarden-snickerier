@@ -16,6 +16,10 @@ const nextConfig: NextConfig = {
       { pathname: '/images/**' },
     ],
   },
+  experimental: {
+    // Beställningsformulärets bilaga (max 4 MB) + övriga fält. Vercel tar emot max 4,5 MB.
+    serverActions: { bodySizeLimit: '4.5mb' },
+  },
   webpack: (webpackConfig) => {
     webpackConfig.resolve.extensionAlias = {
       '.cjs': ['.cts', '.cjs'],

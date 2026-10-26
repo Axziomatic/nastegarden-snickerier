@@ -45,3 +45,17 @@ export function revalidateOnPublish<T extends PublishableDoc>(
 
   return { afterChange: [afterChange], afterDelete: [afterDelete] }
 }
+
+/** För collections utan utkast: bygg om `paths` vid varje ändring eller borttagning */
+export function revalidateOnChange(paths: string[]) {
+  const revalidate: CollectionAfterChangeHook & CollectionAfterDeleteHook = ({ doc, req }) => {
+    if (req.context.disableRevalidate) return doc
+    for (const path of paths) {
+      if (path.includes('[')) revalidatePath(path, 'page')
+      else revalidatePath(path)
+    }
+    return doc
+  }
+
+  return { afterChange: [revalidate], afterDelete: [revalidate] }
+}

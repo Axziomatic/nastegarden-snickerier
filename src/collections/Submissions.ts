@@ -9,7 +9,7 @@ export const Submissions: CollectionConfig = {
   admin: {
     group: 'Förfrågningar',
     useAsTitle: 'name',
-    defaultColumns: ['name', 'furnitureType', 'status', 'createdAt'],
+    defaultColumns: ['name', 'furnitureType', 'location', 'status', 'createdAt'],
   },
   access: {
     create: nobody,
@@ -49,6 +49,7 @@ export const Submissions: CollectionConfig = {
           admin: { readOnly: true },
         },
         { name: 'phone', type: 'text', label: 'Telefon', admin: { readOnly: true } },
+        { name: 'location', type: 'text', label: 'Ort', admin: { readOnly: true } },
       ],
     },
     {
@@ -61,7 +62,30 @@ export const Submissions: CollectionConfig = {
           label: 'Möbeltyp',
           admin: { readOnly: true },
         },
+        {
+          name: 'woodPreference',
+          type: 'relationship',
+          relationTo: 'wood-types',
+          label: 'Önskat träslag',
+          admin: { readOnly: true, description: 'Tomt = vet inte än' },
+        },
         { name: 'dimensions', type: 'text', label: 'Mått', admin: { readOnly: true } },
+      ],
+    },
+    {
+      name: 'ownTree',
+      type: 'group',
+      label: 'Eget träd',
+      admin: { readOnly: true },
+      fields: [
+        { name: 'hasTree', type: 'checkbox', label: 'Kunden har ett eget träd' },
+        {
+          type: 'row',
+          fields: [
+            { name: 'location', type: 'text', label: 'Var står trädet?' },
+            { name: 'species', type: 'text', label: 'Trädslag' },
+          ],
+        },
       ],
     },
     {

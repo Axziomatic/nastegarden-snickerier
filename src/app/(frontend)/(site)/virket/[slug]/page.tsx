@@ -62,7 +62,7 @@ export default async function WoodTypePage({ params }: Props) {
             </dl>
           )}
 
-          <ButtonLink href="/bestallning" className="mt-10">
+          <ButtonLink href={`/bestallning?virke=${wood.slug}`} className="mt-10">
             Beställ i {wood.name.toLowerCase()}
           </ButtonLink>
         </div>

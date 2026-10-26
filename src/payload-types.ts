@@ -400,8 +400,18 @@ export interface Submission {
   name: string;
   email: string;
   phone?: string | null;
+  location?: string | null;
   furnitureType?: (number | null) | FurnitureType;
+  /**
+   * Tomt = vet inte än
+   */
+  woodPreference?: (number | null) | WoodType;
   dimensions?: string | null;
+  ownTree?: {
+    hasTree?: boolean | null;
+    location?: string | null;
+    species?: string | null;
+  };
   message: string;
   attachment?: (number | null) | SubmissionFile;
   updatedAt: string;
@@ -730,8 +740,17 @@ export interface SubmissionsSelect<T extends boolean = true> {
   name?: T;
   email?: T;
   phone?: T;
+  location?: T;
   furnitureType?: T;
+  woodPreference?: T;
   dimensions?: T;
+  ownTree?:
+    | T
+    | {
+        hasTree?: T;
+        location?: T;
+        species?: T;
+      };
   message?: T;
   attachment?: T;
   updatedAt?: T;

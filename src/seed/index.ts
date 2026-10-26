@@ -284,6 +284,16 @@ const pages = [
     ],
   },
   {
+    title: 'Beställning',
+    slug: 'bestallning',
+    hero: {
+      eyebrow: 'Din förfrågan',
+      heading: 'Beställning',
+      lead: 'Berätta vad du är ute efter så återkommer vi med förslag, pris och leveranstid. Var så detaljerad du kan – det hjälper oss att förstå dina behov.',
+    },
+    layout: [],
+  },
+  {
     title: 'Virket',
     slug: 'virket',
     hero: {

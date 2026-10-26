@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { anyone } from '../access'
 import { slug } from '../fields/slug'
+import { revalidateOnChange } from '../hooks/revalidate'
 
 export const FurnitureTypes: CollectionConfig = {
   slug: 'furniture-types',
@@ -15,6 +16,8 @@ export const FurnitureTypes: CollectionConfig = {
   access: {
     read: anyone,
   },
+  // Namnen syns i formuläret, i galleriets filter och på möblerna
+  hooks: revalidateOnChange(['/bestallning', '/mobler', '/mobler/[slug]', '/']),
   fields: [
     { name: 'name', type: 'text', label: 'Namn', required: true },
     {

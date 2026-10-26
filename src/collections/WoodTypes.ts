@@ -19,8 +19,8 @@ export const WoodTypes: CollectionConfig = {
   access: {
     read: authenticatedOrPublished,
   },
-  // Träslagen syns på /virket och i "Andra träslag" på varje träslagssida
-  hooks: revalidateOnPublish<WoodType>(() => ['/virket', '/virket/[slug]']),
+  // Träslagen syns på /virket, i "Andra träslag" på varje träslagssida och i formuläret
+  hooks: revalidateOnPublish<WoodType>(() => ['/virket', '/virket/[slug]', '/bestallning']),
   versions: {
     drafts: { autosave: { interval: 375 } },
     maxPerDoc: 25,
