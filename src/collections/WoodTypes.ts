@@ -1,7 +1,9 @@
 import type { CollectionConfig } from 'payload'
 import { authenticatedOrPublished } from '../access'
 import { slug } from '../fields/slug'
+import { revalidateOnPublish } from '../hooks/revalidate'
 import { paths, previewUrl } from '../lib/preview'
+import type { WoodType } from '../payload-types'
 
 export const WoodTypes: CollectionConfig = {
   slug: 'wood-types',
@@ -17,6 +19,8 @@ export const WoodTypes: CollectionConfig = {
   access: {
     read: authenticatedOrPublished,
   },
+  // Träslagen syns på /virket och i "Andra träslag" på varje träslagssida
+  hooks: revalidateOnPublish<WoodType>(() => ['/virket', '/virket/[slug]']),
   versions: {
     drafts: { autosave: { interval: 375 } },
     maxPerDoc: 25,

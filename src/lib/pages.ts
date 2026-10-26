@@ -21,11 +21,17 @@ export const getPageBySlug = cache(async (slug: string) => {
   return docs[0] ?? null
 })
 
+/**
+ * Sidor som inte renderas av [slug] utan av en egen route. Deras hero och
+ * block används som intro på respektive sida (t.ex. Sidor → "virket" på /virket).
+ */
+export const reservedPageSlugs = ['startsida', 'virket', 'mobler', 'bestallning']
+
 export async function getPageSlugs() {
   const payload = await getPayload({ config })
   const { docs } = await payload.find({
     collection: 'pages',
-    where: { slug: { not_equals: 'startsida' } },
+    where: { slug: { not_in: reservedPageSlugs } },
     pagination: false,
     select: { slug: true },
   })
