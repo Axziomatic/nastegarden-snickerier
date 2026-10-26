@@ -72,6 +72,12 @@ export default async function ProjectPage({ params }: Props) {
   const woodTypes = (project.woodTypes ?? []).map(populated).filter((wood) => wood !== null)
   const otherProjects = allProjects.filter((other) => other.id !== project.id).slice(0, 3)
 
+  // "Vill du ha något liknande?" förväljer möbeltyp och träslag i formuläret
+  const orderParams = new URLSearchParams()
+  if (furnitureType) orderParams.set('typ', furnitureType.slug)
+  if (woodTypes[0]) orderParams.set('virke', woodTypes[0].slug)
+  const orderHref = `/bestallning${orderParams.size ? `?${orderParams}` : ''}`
+
   return (
     <>
       <Container className="pt-10">
@@ -146,7 +152,7 @@ export default async function ProjectPage({ params }: Props) {
 
             <RichText data={project.description} className="mt-8 text-ink-soft" />
 
-            <ButtonLink href="/bestallning" className="mt-10">
+            <ButtonLink href={orderHref} className="mt-10">
               Vill du ha något liknande?
             </ButtonLink>
           </div>
