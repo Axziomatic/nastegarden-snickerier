@@ -1,0 +1,47 @@
+import type { CollectionConfig } from 'payload'
+import { authenticatedOrPublished } from '../access'
+import { pageBlocks } from '../blocks'
+import { slug } from '../fields/slug'
+import { paths, previewUrl } from '../lib/preview'
+
+export const Pages: CollectionConfig = {
+  slug: 'pages',
+  labels: { singular: 'Sida', plural: 'Sidor' },
+  admin: {
+    group: 'Innehåll',
+    useAsTitle: 'title',
+    defaultColumns: ['title', 'slug', '_status', 'updatedAt'],
+    livePreview: { url: ({ data }) => previewUrl(paths.page(data?.slug)) },
+    preview: (doc) => previewUrl(paths.page(doc?.slug as string)),
+  },
+  access: {
+    read: authenticatedOrPublished,
+  },
+  versions: {
+    drafts: { autosave: { interval: 375 } },
+    maxPerDoc: 25,
+  },
+  fields: [
+    { name: 'title', type: 'text', label: 'Titel', required: true },
+    {
+      type: 'tabs',
+      tabs: [
+        {
+          name: 'hero',
+          label: 'Hero',
+          fields: [
+            { name: 'eyebrow', type: 'text', label: 'Etikett' },
+            { name: 'heading', type: 'text', label: 'Rubrik', required: true },
+            { name: 'lead', type: 'textarea', label: 'Ingress' },
+            { name: 'image', type: 'upload', relationTo: 'media', label: 'Bild' },
+          ],
+        },
+        {
+          label: 'Innehåll',
+          fields: [{ name: 'layout', type: 'blocks', label: 'Block', blocks: pageBlocks }],
+        },
+      ],
+    },
+    slug(),
+  ],
+}

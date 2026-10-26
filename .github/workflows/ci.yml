@@ -14,8 +14,23 @@ jobs:
   check:
     name: Typecheck, lint & build
     runs-on: ubuntu-latest
+    # Bygget förrenderar sidor som läser från Payload, så CI behöver en databas.
+    # Den startas tom och får sitt schema via migrationerna – samma flöde som produktion.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     env:
-      # Bygget ansluter inte till databasen, men Payload kräver att variablerna finns
       DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
       PAYLOAD_SECRET: ci-secret-not-used-in-production
     steps:
@@ -31,4 +46,5 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm lint
+      - run: pnpm migrate
       - run: pnpm build

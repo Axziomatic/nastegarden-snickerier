@@ -3,6 +3,7 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { Container } from '@/components/ui/Container'
 import { mainNav } from '@/lib/navigation'
+import { getSettings, platformLabel } from '@/lib/settings'
 import { site } from '@/lib/site'
 
 function FooterColumn(props: { title: string; children: ReactNode }) {
@@ -18,7 +19,10 @@ function FooterColumn(props: { title: string; children: ReactNode }) {
 
 const linkClass = 'transition-colors hover:text-cream'
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const settings = await getSettings()
+  const social = settings.social ?? []
+
   return (
     <footer className="bg-night text-cream">
       <Container className="grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-4">
@@ -40,30 +44,41 @@ export function SiteFooter() {
         </FooterColumn>
 
         <FooterColumn title="Kontakt">
-          <p>
-            <a href={`mailto:${site.email}`} className={linkClass}>
-              {site.email}
-            </a>
-          </p>
-          <p>
-            <a href={`tel:${site.phone.replace(/[\s-]/g, '')}`} className={linkClass}>
-              {site.phone}
-            </a>
-          </p>
-          <p>{site.location}</p>
+          {settings.email && (
+            <p>
+              <a href={`mailto:${settings.email}`} className={linkClass}>
+                {settings.email}
+              </a>
+            </p>
+          )}
+          {settings.phone && (
+            <p>
+              <a href={`tel:${settings.phone.replace(/[\s-]/g, '')}`} className={linkClass}>
+                {settings.phone}
+              </a>
+            </p>
+          )}
+          {settings.location && <p>{settings.location}</p>}
         </FooterColumn>
 
-        <FooterColumn title="Följ oss">
-          <ul className="space-y-2">
-            {site.social.map((item) => (
-              <li key={item.href}>
-                <a href={item.href} target="_blank" rel="noopener noreferrer" className={linkClass}>
-                  {item.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </FooterColumn>
+        {social.length > 0 && (
+          <FooterColumn title="Följ oss">
+            <ul className="space-y-2">
+              {social.map((item) => (
+                <li key={item.id ?? item.url}>
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={linkClass}
+                  >
+                    {platformLabel(item.platform)}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </FooterColumn>
+        )}
       </Container>
 
       <div className="border-t border-cream/10">
@@ -71,7 +86,7 @@ export function SiteFooter() {
           <p>
             © {new Date().getFullYear()} {site.name}
           </p>
-          <p>Org.nr {site.orgNumber}</p>
+          {settings.orgNumber && <p>Org.nr {settings.orgNumber}</p>}
         </Container>
       </div>
     </footer>
