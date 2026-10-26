@@ -36,7 +36,16 @@ export const Pages: CollectionConfig = {
             { name: 'eyebrow', type: 'text', label: 'Etikett' },
             { name: 'heading', type: 'text', label: 'Rubrik', required: true },
             { name: 'lead', type: 'textarea', label: 'Ingress' },
-            { name: 'image', type: 'upload', relationTo: 'media', label: 'Bild' },
+            {
+              name: 'image',
+              type: 'upload',
+              relationTo: 'media',
+              label: 'Bild',
+              admin: {
+                description:
+                  'Stor bild överst på sidan. På startsidan ligger den bakom logotypen – välj en bred bild, minst 2400 px.',
+              },
+            },
           ],
         },
         {

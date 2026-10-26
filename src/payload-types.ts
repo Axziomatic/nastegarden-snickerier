@@ -144,6 +144,9 @@ export interface Page {
     eyebrow?: string | null;
     heading: string;
     lead?: string | null;
+    /**
+     * Stor bild överst på sidan. På startsidan ligger den bakom logotypen – välj en bred bild, minst 2400 px.
+     */
     image?: (number | null) | Media;
   };
   layout?: (TextImageBlock | QuoteBlock | GalleryBlock | CallToActionBlock)[] | null;
