@@ -7,7 +7,7 @@ import { Eyebrow } from '@/components/ui/Eyebrow'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 
 export const metadata: Metadata = {
-  title: 'Stilguide – Nästegården Snickerier',
+  title: 'Stilguide',
   robots: { index: false, follow: false },
 }
 
