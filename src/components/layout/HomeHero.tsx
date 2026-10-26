@@ -3,10 +3,13 @@ import Link from 'next/link'
 import { NavIcon } from '@/components/icons/NavIcon'
 import { Container } from '@/components/ui/Container'
 import { mainNav } from '@/lib/navigation'
+import { getSettings } from '@/lib/settings'
 import { MobileMenu } from './MobileMenu'
 
 /** Startsidans header: träbild med logotyp och ikonmeny under */
-export function HomeHero() {
+export async function HomeHero() {
+  const { email, phone } = await getSettings()
+
   return (
     <header>
       <div className="relative flex min-h-[60vh] items-center justify-center overflow-hidden bg-night">
@@ -29,7 +32,7 @@ export function HomeHero() {
           priority
           className="relative h-auto w-56 sm:w-72"
         />
-        <MobileMenu className="absolute top-4 right-5 md:hidden" />
+        <MobileMenu contact={{ email, phone }} className="absolute top-4 right-5 md:hidden" />
       </div>
 
       <nav aria-label="Huvudmeny" className="hidden border-b border-line md:block">

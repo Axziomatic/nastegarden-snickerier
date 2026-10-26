@@ -4,11 +4,15 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useRef } from 'react'
 import { isActive, mainNav } from '@/lib/navigation'
-import { site } from '@/lib/site'
 import { BrandLink } from './BrandLink'
 
+type MobileMenuProps = {
+  contact: { email?: string | null; phone?: string | null }
+  className?: string
+}
+
 // <dialog> med showModal() ger fokusfälla, Esc-stängning och inert bakgrund
-export function MobileMenu({ className = '' }: { className?: string }) {
+export function MobileMenu({ contact, className = '' }: MobileMenuProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   const pathname = usePathname()
   const close = () => dialog.current?.close()
@@ -79,8 +83,8 @@ export function MobileMenu({ className = '' }: { className?: string }) {
           </nav>
 
           <div className="mt-auto space-y-1 pb-4 text-sm text-cream/70">
-            <p>{site.email}</p>
-            <p>{site.phone}</p>
+            {contact.email && <p>{contact.email}</p>}
+            {contact.phone && <p>{contact.phone}</p>}
           </div>
         </div>
       </dialog>
