@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import React from 'react'
 import { SiteFooter } from '@/components/layout/SiteFooter'
+import { DraftModeTools } from '@/components/preview/DraftModeTools'
 import { cormorant, mulish } from './fonts'
 import './globals.css'
 
@@ -26,6 +27,7 @@ export default function RootLayout(props: { children: React.ReactNode }) {
         </a>
         {children}
         <SiteFooter />
+        <DraftModeTools />
       </body>
     </html>
   )

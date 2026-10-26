@@ -1,4 +1,4 @@
-const serverURL = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
+export const serverURL = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
 
 /** URL som slår på draft mode och skickar vidare till sidan (se /next/preview) */
 export function previewUrl(path: string) {
