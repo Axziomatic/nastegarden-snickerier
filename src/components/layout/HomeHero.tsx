@@ -1,28 +1,38 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { NavIcon } from '@/components/icons/NavIcon'
+import { PayloadImage } from '@/components/PayloadImage'
 import { Container } from '@/components/ui/Container'
 import { mainNav } from '@/lib/navigation'
 import { getSettings } from '@/lib/settings'
+import type { Page } from '@/payload-types'
 import { MobileMenu } from './MobileMenu'
 
-/** Startsidans header: träbild med logotyp och ikonmeny under */
-export async function HomeHero() {
+type HomeHeroProps = {
+  /** Sidor → Startsida → Hero → Bild */
+  image?: Page['hero']['image']
+}
+
+/** Startsidans header: bakgrundsbild med logotyp och ikonmeny under */
+export async function HomeHero({ image }: HomeHeroProps) {
   const { email, phone } = await getSettings()
 
   return (
     <header>
       <div className="relative flex min-h-[60vh] items-center justify-center overflow-hidden bg-night">
-        {/* Nuvarande bild är bara 320 px bred – oskärpan döljer pixlarna tills
-            ägaren levererar en högupplöst version */}
-        <Image
-          src="/images/hero-wood.png"
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          className="scale-105 object-cover opacity-60 blur-sm"
-        />
+        {image && typeof image === 'object' ? (
+          <PayloadImage resource={image} fill priority sizes="100vw" className="opacity-70" />
+        ) : (
+          // Reserv tills en bild valts i admin. Bara 320 px bred – oskärpan döljer pixlarna.
+          <Image
+            src="/images/hero-wood.png"
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="scale-105 object-cover opacity-60 blur-sm"
+          />
+        )}
         <div className="absolute inset-0 bg-gradient-to-b from-night/40 via-night/10 to-night/60" />
         <Image
           src="/brand/logo.png"

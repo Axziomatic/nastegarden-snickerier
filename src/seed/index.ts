@@ -1,10 +1,12 @@
 // Fyller dev-databasen med startinnehåll från mockupen. Kör: pnpm seed
-// Idempotent – befintliga poster (matchade på slug) uppdateras i stället för att dupliceras.
+// Skapar bara det som saknas (matchat på slug) – befintligt innehåll rörs aldrig,
+// så seed kan köras igen utan att skriva över ändringar gjorda i admin.
 import { getPayload } from 'payload'
 import config from '../payload.config'
 
 const payload = await getPayload({ config })
 const context = { disableRevalidate: true }
+let created = 0
 
 // Lexical-rich text med ett stycke per sträng
 function richText(...paragraphs: string[]) {
@@ -52,9 +54,9 @@ const furnitureTypes = [
 ] as const
 
 for (const data of furnitureTypes) {
-  const id = await findIdBySlug('furniture-types', data.slug)
-  if (id) await payload.update({ collection: 'furniture-types', id, data, context })
-  else await payload.create({ collection: 'furniture-types', data, context })
+  if (await findIdBySlug('furniture-types', data.slug)) continue
+  await payload.create({ collection: 'furniture-types', data, context })
+  created++
 }
 
 // Träslag
@@ -91,11 +93,31 @@ const woodTypes = [
   },
 ]
 
+// Längre text för träslagets egen sida – platshållare som ägaren skriver om
+const woodDescriptions: Record<string, string[]> = {
+  alm: [
+    'Almens ådring är livlig och varierad, ofta med partier av flammig eller krusig struktur som gör varje skiva unik. Färgen mörknar vackert med åren.',
+    'Alm passar särskilt bra till matsalsbord och soffbord där ådringen får ta plats.',
+  ],
+  ask: [
+    'Asken är seg och stark, vilket gör den lämplig för möbler som används mycket. Den ljusa färgen ger ett luftigt och nordiskt uttryck.',
+    'Ask fungerar fint till skrivbord, bänkar och bord i ljusa rum.',
+  ],
+  ek: [
+    'Eken har en tät och tydlig struktur med karaktäristiska märgstrålar. Den är tålig mot slitage och fukt och håller i generationer.',
+    'Ek är vårt vanligaste val till stora matsals- och konferensbord.',
+  ],
+}
+
 for (const wood of woodTypes) {
-  const data = { ...wood, description: richText(wood.summary), _status: 'published' as const }
-  const id = await findIdBySlug('wood-types', wood.slug)
-  if (id) await payload.update({ collection: 'wood-types', id, data, context })
-  else await payload.create({ collection: 'wood-types', data, context })
+  if (await findIdBySlug('wood-types', wood.slug)) continue
+  const data = {
+    ...wood,
+    description: richText(...woodDescriptions[wood.slug]),
+    _status: 'published' as const,
+  }
+  await payload.create({ collection: 'wood-types', data, context })
+  created++
 }
 
 // Sidor
@@ -117,6 +139,16 @@ const pages = [
         href: '/bestallning',
       },
     ],
+  },
+  {
+    title: 'Virket',
+    slug: 'virket',
+    hero: {
+      eyebrow: 'Alm, ask och ek',
+      heading: 'Virket',
+      lead: 'Vi arbetar med tre svenska träslag – alm, ask och ek. Varje trädslag har sin egen karaktär, sina unika egenskaper och sin historia. Här kan du läsa mer om dem och vad som gör dem så speciella.',
+    },
+    layout: [],
   },
   {
     title: 'Hantverket',
@@ -155,27 +187,32 @@ const pages = [
 ]
 
 for (const page of pages) {
-  const data = { ...page, _status: 'published' as const }
-  const id = await findIdBySlug('pages', page.slug)
-  if (id) await payload.update({ collection: 'pages', id, data, context })
-  else await payload.create({ collection: 'pages', data, context })
+  if (await findIdBySlug('pages', page.slug)) continue
+  await payload.create({
+    collection: 'pages',
+    data: { ...page, _status: 'published' as const },
+    context,
+  })
+  created++
 }
 
 // Inställningar – platshållare tills ägaren fyller i riktiga uppgifter
-await payload.updateGlobal({
-  slug: 'settings',
-  data: {
-    email: 'info@nastegarden.se',
-    phone: '070-123 45 67',
-    location: 'Nästegården',
-    orgNumber: '',
-    social: [],
-    notificationEmail: 'info@nastegarden.se',
-  },
-  context,
-})
+const settings = await payload.findGlobal({ slug: 'settings', depth: 0 })
+if (!settings.email) {
+  await payload.updateGlobal({
+    slug: 'settings',
+    data: {
+      email: 'info@nastegarden.se',
+      phone: '070-123 45 67',
+      location: 'Nästegården',
+      orgNumber: '',
+      social: [],
+      notificationEmail: 'info@nastegarden.se',
+    },
+    context,
+  })
+  created++
+}
 
-payload.logger.info(
-  `Seed klar: ${furnitureTypes.length} möbeltyper, ${woodTypes.length} träslag, ${pages.length} sidor, inställningar`,
-)
+payload.logger.info(`Seed klar: ${created} nya poster skapade, befintliga lämnades orörda`)
 process.exit(0)
