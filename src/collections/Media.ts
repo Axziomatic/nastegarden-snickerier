@@ -24,6 +24,10 @@ export const Media: CollectionConfig = {
     mimeTypes: ['image/*'],
     focalPoint: true,
     adminThumbnail: 'thumbnail',
-    imageSizes: [{ name: 'thumbnail', width: 400 }],
+    imageSizes: [
+      { name: 'thumbnail', width: 400 },
+      // Delningsbild för Facebook, LinkedIn m.fl. – beskärs runt fokuspunkten
+      { name: 'og', width: 1200, height: 630 },
+    ],
   },
 }

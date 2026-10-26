@@ -6,6 +6,8 @@ import { ButtonLink } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 import { Eyebrow } from '@/components/ui/Eyebrow'
 import { WoodCard, WoodImage } from '@/components/WoodCard'
+import { buildMetadata } from '@/lib/metadata'
+import { woodTypeSeoDefaults } from '@/lib/seo'
 import { getWoodTypeBySlug, getWoodTypeSlugs, getWoodTypes } from '@/lib/woodTypes'
 
 type Props = { params: Promise<{ slug: string }> }
@@ -18,7 +20,12 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const wood = await getWoodTypeBySlug((await params).slug)
   if (!wood) return {}
-  return { title: wood.name, description: wood.summary }
+  return buildMetadata({
+    meta: wood.meta,
+    defaults: woodTypeSeoDefaults(wood),
+    fallbackImage: wood.image,
+    imageTitle: wood.name,
+  })
 }
 
 export default async function WoodTypePage({ params }: Props) {

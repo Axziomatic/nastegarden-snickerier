@@ -3,6 +3,7 @@ import { Suspense } from 'react'
 import { RenderBlocks } from '@/components/blocks/RenderBlocks'
 import { Eyebrow } from '@/components/ui/Eyebrow'
 import { getFurnitureTypes } from '@/lib/furnitureTypes'
+import { pageMetadata } from '@/lib/metadata'
 import { getPageBySlug } from '@/lib/pages'
 import { getSettings } from '@/lib/settings'
 import { getWoodTypes } from '@/lib/woodTypes'
@@ -13,7 +14,7 @@ import { PrefilledInquiryForm } from './PrefilledInquiryForm'
 
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getPageBySlug('bestallning')
-  return { title: page?.title ?? 'Beställning', description: page?.hero.lead ?? undefined }
+  return pageMetadata(page, { slug: 'bestallning', title: 'Beställning' })
 }
 
 export default async function BestallningPage() {

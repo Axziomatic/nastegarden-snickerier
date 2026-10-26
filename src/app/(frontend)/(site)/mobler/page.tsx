@@ -5,6 +5,7 @@ import { ProjectCard } from '@/components/ProjectCard'
 import { ProjectGallery } from '@/components/ProjectGallery'
 import { Container } from '@/components/ui/Container'
 import { SectionHeading } from '@/components/ui/SectionHeading'
+import { pageMetadata } from '@/lib/metadata'
 import { getPageBySlug } from '@/lib/pages'
 import { populated } from '@/lib/populated'
 import { getProjects } from '@/lib/projects'
@@ -14,7 +15,7 @@ import type { FurnitureType } from '@/payload-types'
 
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getPageBySlug('mobler')
-  return { title: page?.title ?? 'Möbler', description: page?.hero.lead ?? undefined }
+  return pageMetadata(page, { slug: 'mobler', title: 'Möbler' })
 }
 
 export default async function MoblerPage() {

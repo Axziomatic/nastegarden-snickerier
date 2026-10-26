@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
 import { RenderBlocks } from '@/components/blocks/RenderBlocks'
 import { PageHero } from '@/components/PageHero'
+import { pageMetadata } from '@/lib/metadata'
 import { getPageBySlug, getPageSlugs } from '@/lib/pages'
 
 // Sidor från Payload, t.ex. /hantverket och /byggnadsvard. Fasta routes som
@@ -17,7 +18,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = await getPageBySlug((await params).slug)
   if (!page) return {}
-  return { title: page.title, description: page.hero.lead ?? undefined }
+  return pageMetadata(page, page)
 }
 
 export default async function Page({ params }: Props) {

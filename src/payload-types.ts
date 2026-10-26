@@ -150,6 +150,14 @@ export interface Page {
     image?: (number | null) | Media;
   };
   layout?: (TextImageBlock | QuoteBlock | GalleryBlock | CallToActionBlock)[] | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+  };
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
    */
@@ -186,6 +194,14 @@ export interface Media {
   focalY?: number | null;
   sizes?: {
     thumbnail?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    og?: {
       url?: string | null;
       width?: number | null;
       height?: number | null;
@@ -300,6 +316,14 @@ export interface Project {
     reason?: string | null;
     story?: string | null;
   };
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+  };
   furnitureType: number | FurnitureType;
   woodTypes?: (number | WoodType)[] | null;
   dimensions?: string | null;
@@ -377,6 +401,14 @@ export interface WoodType {
         id?: string | null;
       }[]
     | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+  };
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
    */
@@ -582,6 +614,13 @@ export interface PagesSelect<T extends boolean = true> {
         gallery?: T | GalleryBlockSelect<T>;
         callToAction?: T | CallToActionBlockSelect<T>;
       };
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
   generateSlug?: T;
   slug?: T;
   updatedAt?: T;
@@ -650,6 +689,13 @@ export interface ProjectsSelect<T extends boolean = true> {
         reason?: T;
         story?: T;
       };
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
   furnitureType?: T;
   woodTypes?: T;
   dimensions?: T;
@@ -677,6 +723,13 @@ export interface WoodTypesSelect<T extends boolean = true> {
         label?: T;
         value?: T;
         id?: T;
+      };
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
       };
   generateSlug?: T;
   slug?: T;
@@ -719,6 +772,16 @@ export interface MediaSelect<T extends boolean = true> {
     | T
     | {
         thumbnail?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        og?:
           | T
           | {
               url?: T;
@@ -845,6 +908,11 @@ export interface Setting {
   id: number;
   email: string;
   phone?: string | null;
+  /**
+   * Valfri. Visas inte på sidorna men skickas till Google som företagsinformation (syns i sidans källkod). Lämna tomt om adressen inte ska vara offentlig.
+   */
+  streetAddress?: string | null;
+  postalCode?: string | null;
   location?: string | null;
   orgNumber?: string | null;
   social?:
@@ -868,6 +936,8 @@ export interface Setting {
 export interface SettingsSelect<T extends boolean = true> {
   email?: T;
   phone?: T;
+  streetAddress?: T;
+  postalCode?: T;
   location?: T;
   orgNumber?: T;
   social?:

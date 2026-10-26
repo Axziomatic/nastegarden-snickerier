@@ -1,6 +1,8 @@
 import type { CollectionConfig } from 'payload'
 import { authenticatedOrPublished } from '../access'
+import { seoTab } from '../fields/seo'
 import { slug } from '../fields/slug'
+import { unpublishedNotice } from '../fields/unpublishedNotice'
 import { revalidateOnPublish } from '../hooks/revalidate'
 import { paths, previewUrl } from '../lib/preview'
 import type { Project } from '../payload-types'
@@ -26,51 +28,64 @@ export const Projects: CollectionConfig = {
     maxPerDoc: 25,
   },
   fields: [
+    unpublishedNotice,
     { name: 'title', type: 'text', label: 'Titel', required: true },
     {
-      name: 'images',
-      type: 'upload',
-      relationTo: 'media',
-      hasMany: true,
-      label: 'Bilder',
-      required: true,
-      minRows: 1,
-      admin: { description: 'Första bilden används som omslag' },
-    },
-    { name: 'description', type: 'richText', label: 'Beskrivning' },
-    {
-      name: 'treeStory',
-      type: 'group',
-      label: 'Trädets historia',
-      admin: {
-        description:
-          'Var trädet stod, hur gammalt det var och varför det blev virke. Allt är valfritt.',
-      },
-      fields: [
+      type: 'tabs',
+      tabs: [
         {
-          type: 'row',
+          // Namnlös flik – fälten ligger kvar på toppnivå i datan
+          label: 'Innehåll',
           fields: [
             {
-              name: 'location',
-              type: 'text',
-              label: 'Plats',
-              admin: { placeholder: 't.ex. Gårdsplanen på Nästegården' },
+              name: 'images',
+              type: 'upload',
+              relationTo: 'media',
+              hasMany: true,
+              label: 'Bilder',
+              required: true,
+              minRows: 1,
+              admin: { description: 'Första bilden används som omslag' },
             },
+            { name: 'description', type: 'richText', label: 'Beskrivning' },
             {
-              name: 'age',
-              type: 'text',
-              label: 'Ålder',
-              admin: { placeholder: 't.ex. ca 150 år' },
-            },
-            {
-              name: 'reason',
-              type: 'text',
-              label: 'Varför det fälldes',
-              admin: { placeholder: 't.ex. Almsjukan' },
+              name: 'treeStory',
+              type: 'group',
+              label: 'Trädets historia',
+              admin: {
+                description:
+                  'Var trädet stod, hur gammalt det var och varför det blev virke. Allt är valfritt.',
+              },
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'location',
+                      type: 'text',
+                      label: 'Plats',
+                      admin: { placeholder: 't.ex. Gårdsplanen på Nästegården' },
+                    },
+                    {
+                      name: 'age',
+                      type: 'text',
+                      label: 'Ålder',
+                      admin: { placeholder: 't.ex. ca 150 år' },
+                    },
+                    {
+                      name: 'reason',
+                      type: 'text',
+                      label: 'Varför det fälldes',
+                      admin: { placeholder: 't.ex. Almsjukan' },
+                    },
+                  ],
+                },
+                { name: 'story', type: 'textarea', label: 'Berättelse' },
+              ],
             },
           ],
         },
-        { name: 'story', type: 'textarea', label: 'Berättelse' },
+        seoTab,
       ],
     },
     {

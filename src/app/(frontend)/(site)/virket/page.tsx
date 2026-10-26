@@ -4,6 +4,7 @@ import { PageHero } from '@/components/PageHero'
 import { Container } from '@/components/ui/Container'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { WoodCard } from '@/components/WoodCard'
+import { pageMetadata } from '@/lib/metadata'
 import { getPageBySlug } from '@/lib/pages'
 import { getWoodTypes } from '@/lib/woodTypes'
 
@@ -11,7 +12,7 @@ import { getWoodTypes } from '@/lib/woodTypes'
 
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getPageBySlug('virket')
-  return { title: page?.title ?? 'Virket', description: page?.hero.lead ?? undefined }
+  return pageMetadata(page, { slug: 'virket', title: 'Virket' })
 }
 
 export default async function VirketPage() {

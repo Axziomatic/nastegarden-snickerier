@@ -5,12 +5,15 @@ import { ProjectCard } from '@/components/ProjectCard'
 import { ButtonLink } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 import { SectionHeading } from '@/components/ui/SectionHeading'
+import { pageMetadata } from '@/lib/metadata'
 import { getPageBySlug } from '@/lib/pages'
 import { getFeaturedProjects } from '@/lib/projects'
+import { siteTagline } from '@/lib/seo'
+import { LocalBusinessJsonLd } from './LocalBusinessJsonLd'
 
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getPageBySlug('startsida')
-  return { description: page?.hero.lead ?? undefined }
+  return pageMetadata(page, { slug: 'startsida', title: 'Startsida' }, siteTagline)
 }
 
 export default async function HomePage() {
@@ -20,6 +23,7 @@ export default async function HomePage() {
   return (
     <>
       {/* Hero-bilden blir bakgrund bakom logotypen, texten blir intro under menyn */}
+      <LocalBusinessJsonLd />
       <HomeHero image={intro?.image} />
       <main id="main" className="flex-1">
         {intro && (

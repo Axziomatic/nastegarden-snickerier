@@ -1,7 +1,9 @@
 import type { CollectionConfig } from 'payload'
 import { authenticatedOrPublished } from '../access'
 import { pageBlocks } from '../blocks'
+import { seoTab } from '../fields/seo'
 import { slug } from '../fields/slug'
+import { unpublishedNotice } from '../fields/unpublishedNotice'
 import { revalidateOnPublish } from '../hooks/revalidate'
 import { paths, previewUrl } from '../lib/preview'
 import type { Page } from '../payload-types'
@@ -25,6 +27,7 @@ export const Pages: CollectionConfig = {
     maxPerDoc: 25,
   },
   fields: [
+    unpublishedNotice,
     { name: 'title', type: 'text', label: 'Titel', required: true },
     {
       type: 'tabs',
@@ -52,6 +55,7 @@ export const Pages: CollectionConfig = {
           label: 'Innehåll',
           fields: [{ name: 'layout', type: 'blocks', label: 'Block', blocks: pageBlocks }],
         },
+        seoTab,
       ],
     },
     slug(),

@@ -7,9 +7,11 @@ import { RichText } from '@/components/RichText'
 import { ButtonLink } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 import { Eyebrow } from '@/components/ui/Eyebrow'
+import { buildMetadata } from '@/lib/metadata'
 import { populated } from '@/lib/populated'
 import { paths } from '@/lib/preview'
 import { getProjectBySlug, getProjectSlugs, getProjects } from '@/lib/projects'
+import { projectSeoDefaults } from '@/lib/seo'
 import type { Project } from '@/payload-types'
 
 type Props = { params: Promise<{ slug: string }> }
@@ -22,7 +24,14 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const project = await getProjectBySlug((await params).slug)
   if (!project) return {}
-  return { title: project.title, description: projectMeta(project) || undefined }
+  const defaults = projectSeoDefaults(project)
+  return buildMetadata({
+    meta: project.meta,
+    // Utan beskrivning: "Matsalsbord · Alm"
+    defaults: { ...defaults, description: defaults.description || projectMeta(project) },
+    fallbackImage: project.images[0],
+    imageTitle: project.title,
+  })
 }
 
 function TreeStory({ treeStory }: { treeStory: Project['treeStory'] }) {
