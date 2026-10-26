@@ -45,4 +45,9 @@
   ::selection {
     @apply bg-brass text-cream;
   }
+
+  /* Lås scroll bakom öppen mobilmeny */
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
 }
