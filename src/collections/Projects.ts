@@ -1,11 +1,14 @@
 import type { CollectionConfig } from 'payload'
 import { authenticatedOrPublished } from '../access'
 import { slug } from '../fields/slug'
+import { revalidateOnPublish } from '../hooks/revalidate'
 import { paths, previewUrl } from '../lib/preview'
+import type { Project } from '../payload-types'
 
 export const Projects: CollectionConfig = {
   slug: 'projects',
   labels: { singular: 'Möbel', plural: 'Möbler' },
+  orderable: true,
   admin: {
     group: 'Innehåll',
     useAsTitle: 'title',
@@ -16,6 +19,8 @@ export const Projects: CollectionConfig = {
   access: {
     read: authenticatedOrPublished,
   },
+  // Möblerna syns i galleriet, på varandras sidor och (utvalda) på startsidan
+  hooks: revalidateOnPublish<Project>(() => ['/mobler', '/mobler/[slug]', '/']),
   versions: {
     drafts: { autosave: { interval: 375 } },
     maxPerDoc: 25,
@@ -33,6 +38,41 @@ export const Projects: CollectionConfig = {
       admin: { description: 'Första bilden används som omslag' },
     },
     { name: 'description', type: 'richText', label: 'Beskrivning' },
+    {
+      name: 'treeStory',
+      type: 'group',
+      label: 'Trädets historia',
+      admin: {
+        description:
+          'Var trädet stod, hur gammalt det var och varför det blev virke. Allt är valfritt.',
+      },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'location',
+              type: 'text',
+              label: 'Plats',
+              admin: { placeholder: 't.ex. Gårdsplanen på Nästegården' },
+            },
+            {
+              name: 'age',
+              type: 'text',
+              label: 'Ålder',
+              admin: { placeholder: 't.ex. ca 150 år' },
+            },
+            {
+              name: 'reason',
+              type: 'text',
+              label: 'Varför det fälldes',
+              admin: { placeholder: 't.ex. Almsjukan' },
+            },
+          ],
+        },
+        { name: 'story', type: 'textarea', label: 'Berättelse' },
+      ],
+    },
     {
       name: 'furnitureType',
       type: 'relationship',
