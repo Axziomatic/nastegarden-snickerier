@@ -217,7 +217,10 @@ export interface TextImageBlock {
     };
     [k: string]: unknown;
   };
-  image: number | Media;
+  /**
+   * Valfri – utan bild visas texten i en smalare spalt
+   */
+  image?: (number | null) | Media;
   imagePosition?: ('right' | 'left') | null;
   id?: string | null;
   blockName?: string | null;
@@ -267,6 +270,7 @@ export interface CallToActionBlock {
  */
 export interface Project {
   id: number;
+  _order?: string | null;
   title: string;
   /**
    * Första bilden används som omslag
@@ -287,6 +291,15 @@ export interface Project {
     };
     [k: string]: unknown;
   } | null;
+  /**
+   * Var trädet stod, hur gammalt det var och varför det blev virke. Allt är valfritt.
+   */
+  treeStory?: {
+    location?: string | null;
+    age?: string | null;
+    reason?: string | null;
+    story?: string | null;
+  };
   furnitureType: number | FurnitureType;
   woodTypes?: (number | WoodType)[] | null;
   dimensions?: string | null;
@@ -615,9 +628,18 @@ export interface CallToActionBlockSelect<T extends boolean = true> {
  * via the `definition` "projects_select".
  */
 export interface ProjectsSelect<T extends boolean = true> {
+  _order?: T;
   title?: T;
   images?: T;
   description?: T;
+  treeStory?:
+    | T
+    | {
+        location?: T;
+        age?: T;
+        reason?: T;
+        story?: T;
+      };
   furnitureType?: T;
   woodTypes?: T;
   dimensions?: T;

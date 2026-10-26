@@ -23,12 +23,14 @@ export const getWoodTypes = cache(async () => {
 /** För generateStaticParams – körs utanför en request, så draftMode() går inte att använda */
 export async function getWoodTypeSlugs() {
   const payload = await getPayload({ config })
+  // Bara publicerade – ett utkast kan sakna slug
   const { docs } = await payload.find({
     collection: 'wood-types',
+    where: { _status: { equals: 'published' } },
     pagination: false,
     select: { slug: true },
   })
-  return docs.map((doc) => doc.slug)
+  return docs.map((doc) => doc.slug).filter(Boolean)
 }
 
 export const getWoodTypeBySlug = cache(async (slug: string) => {

@@ -31,9 +31,10 @@ export async function getPageSlugs() {
   const payload = await getPayload({ config })
   const { docs } = await payload.find({
     collection: 'pages',
-    where: { slug: { not_in: reservedPageSlugs } },
+    // Bara publicerade – ett utkast kan sakna slug
+    where: { slug: { not_in: reservedPageSlugs }, _status: { equals: 'published' } },
     pagination: false,
     select: { slug: true },
   })
-  return docs.map((doc) => doc.slug)
+  return docs.map((doc) => doc.slug).filter(Boolean)
 }

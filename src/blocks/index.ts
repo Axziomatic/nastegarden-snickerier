@@ -8,7 +8,13 @@ export const TextImage: Block = {
     { name: 'eyebrow', type: 'text', label: 'Etikett' },
     { name: 'heading', type: 'text', label: 'Rubrik' },
     { name: 'body', type: 'richText', label: 'Text', required: true },
-    { name: 'image', type: 'upload', relationTo: 'media', label: 'Bild', required: true },
+    {
+      name: 'image',
+      type: 'upload',
+      relationTo: 'media',
+      label: 'Bild',
+      admin: { description: 'Valfri – utan bild visas texten i en smalare spalt' },
+    },
     {
       name: 'imagePosition',
       type: 'radio',
@@ -18,7 +24,7 @@ export const TextImage: Block = {
         { label: 'Höger', value: 'right' },
         { label: 'Vänster', value: 'left' },
       ],
-      admin: { layout: 'horizontal' },
+      admin: { layout: 'horizontal', condition: (_, siblingData) => Boolean(siblingData?.image) },
     },
   ],
 }

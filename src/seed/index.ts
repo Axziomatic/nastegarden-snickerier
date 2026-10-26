@@ -2,6 +2,7 @@
 // Skapar bara det som saknas (matchat på slug) – befintligt innehåll rörs aldrig,
 // så seed kan köras igen utan att skriva över ändringar gjorda i admin.
 import { getPayload } from 'payload'
+import sharp from 'sharp'
 import config from '../payload.config'
 
 const payload = await getPayload({ config })
@@ -32,7 +33,10 @@ function richText(...paragraphs: string[]) {
   }
 }
 
-async function findIdBySlug(collection: 'furniture-types' | 'wood-types' | 'pages', slug: string) {
+async function findIdBySlug(
+  collection: 'furniture-types' | 'wood-types' | 'pages' | 'projects',
+  slug: string,
+) {
   const { docs } = await payload.find({
     collection,
     where: { slug: { equals: slug } },
@@ -41,6 +45,37 @@ async function findIdBySlug(collection: 'furniture-types' | 'wood-types' | 'page
     draft: true,
   })
   return docs[0]?.id
+}
+
+/**
+ * Platshållarbild i Bilder: sandfärgad yta med texten om vad bilden ska föreställa.
+ * Ägaren ersätter den genom att välja en riktig bild i samma fält.
+ */
+async function placeholder(label: string, filename: string, width = 2400, height = 1600) {
+  const { docs } = await payload.find({
+    collection: 'media',
+    where: { filename: { equals: filename } },
+    limit: 1,
+    depth: 0,
+  })
+  if (docs[0]) return docs[0].id
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
+    <rect width="100%" height="100%" fill="#E5E0D7"/>
+    <rect x="40" y="40" width="${width - 80}" height="${height - 80}" fill="none" stroke="#AC8B61" stroke-width="4"/>
+    <text x="50%" y="48%" text-anchor="middle" font-family="Georgia, serif" font-size="${Math.round(width / 26)}" fill="#5C554B">${label}</text>
+    <text x="50%" y="57%" text-anchor="middle" font-family="Arial, sans-serif" font-size="${Math.round(width / 70)}" letter-spacing="8" fill="#7A5C36">PLATSHÅLLARE</text>
+  </svg>`
+  const data = await sharp(Buffer.from(svg)).jpeg({ quality: 80 }).toBuffer()
+
+  const doc = await payload.create({
+    collection: 'media',
+    data: { alt: `Platshållare: ${label}` },
+    file: { data, mimetype: 'image/jpeg', name: filename, size: data.length },
+    context,
+  })
+  created++
+  return doc.id
 }
 
 // Möbeltyper
@@ -121,6 +156,14 @@ for (const wood of woodTypes) {
 }
 
 // Sidor
+const ownTreeCta = {
+  blockType: 'callToAction' as const,
+  heading: 'Har du ett träd med en historia?',
+  body: 'Berätta om ditt träd, så hjälper jag dig att ta till vara på det – från stock till färdigt bord, med mitt mobila sågverk om det behövs.',
+  buttonLabel: 'Berätta om ditt träd',
+  href: '/bestallning',
+}
+
 const pages = [
   {
     title: 'Startsida',
@@ -138,6 +181,106 @@ const pages = [
         buttonLabel: 'Gör en förfrågan',
         href: '/bestallning',
       },
+      ownTreeCta,
+    ],
+  },
+  {
+    // Ägarens text, platshållarbilder där han angett vilken bild som ska in
+    title: 'Möbler',
+    slug: 'mobler',
+    hero: {
+      eyebrow: 'Möbler',
+      heading: 'Bord med en historia i varje ådring.',
+      lead: 'Ett vackert bord börjar långt innan det står färdigt i ett rum. Det börjar med träet – dess ursprung, karaktär och naturliga uttryck.',
+      image: await placeholder('Bild på ett bord', 'platshallare-bord.jpg'),
+    },
+    layout: [
+      {
+        blockType: 'textImage' as const,
+        body: richText(
+          'På Nästegården Snickerier tillverkar jag bord med stor omsorg om materialet och hantverket. Jag arbetar framför allt med alm, ek och ask, träslag som alla har sitt eget uttryck och sin egen karaktär. Virket väljs med omsorg, och ådring, färgskiftningar och naturliga former får vara med och styra hur det färdiga bordet utformas.',
+        ),
+        image: await placeholder('Närbild på ett träämne', 'platshallare-tramne.jpg', 1600, 1200),
+        imagePosition: 'right' as const,
+      },
+      {
+        blockType: 'textImage' as const,
+        body: richText(
+          'Jag tycker om att låta träet tala för sig självt. Sprickor, livfull ådring och organiska former behöver inte döljas – de kan i stället bli en viktig del av möbelns personlighet. Varje skiva har sina egna förutsättningar, och det är i mötet mellan materialet och hantverket som det unika uppstår.',
+          'Borden tillverkas efter önskemål och kan anpassas efter rummets mått, användning och stil. Det kan vara ett stort matbord där familj och vänner samlas, ett rejält konferensbord, ett skrivbord eller ett mindre soffbord. Även underredet utformas med omsorg för att skapa en helhet där proportioner, material och form samspelar.',
+        ),
+      },
+      {
+        blockType: 'gallery' as const,
+        images: [
+          await placeholder(
+            'Processbild från snickeriet 1',
+            'platshallare-process-1.jpg',
+            1200,
+            1200,
+          ),
+          await placeholder(
+            'Processbild från snickeriet 2',
+            'platshallare-process-2.jpg',
+            1200,
+            1200,
+          ),
+          await placeholder(
+            'Processbild från snickeriet 3',
+            'platshallare-process-3.jpg',
+            1200,
+            1200,
+          ),
+        ],
+      },
+      {
+        blockType: 'textImage' as const,
+        body: richText(
+          'Från val av virke och bearbetning av skivan till slipning, tillverkning av ben och den avslutande ytbehandlingen får varje moment ta den tid som behövs. Jag vill skapa möbler som inte bara fyller en funktion, utan som också tillför något till rummet och får åldras med värdighet.',
+        ),
+      },
+      {
+        blockType: 'quote' as const,
+        quote:
+          'Varje bord har sitt eget uttryck. Min uppgift är att ta till vara på det och förvandla det till en möbel att leva med under lång tid.',
+      },
+      {
+        blockType: 'textImage' as const,
+        heading: 'Varje skiva har sin egen historia.',
+        body: richText(
+          'Varje slab bär på en berättelse. Kanske har trädet stått på en gård i generationer, fallit i en storm eller drabbats av almsjukan. Oavsett hur dess liv som träd tog slut finns det en historia att ta till vara på.',
+          'Jag vill gärna kunna berätta var trädet stod, hur gammalt det var och varför det till slut blev virke i mitt snickeri. På så sätt får materialet en bakgrund som följer med in i den färdiga möbeln. Träet blir inte bara en vacker yta, utan en del av en större berättelse.',
+        ),
+        image: await placeholder('Ekar i vacker miljö', 'platshallare-ekar.jpg', 1600, 1200),
+        imagePosition: 'left' as const,
+      },
+      {
+        blockType: 'textImage' as const,
+        heading: 'Kanske står historien redan på din egen tomt.',
+        body: richText(
+          'Har du ett träd som behöver fällas, eller ett träd som du gärna vill ta till vara på i stället för att låta det bli ved eller flis? Jag kan hjälpa dig att såga upp det till virke, även på plats hos dig med mitt mobila sågverk. Kanske blir det början på ett matbord, ett skrivbord eller en annan möbel som får leva vidare långt efter att trädet har fallit.',
+          'Tänk dig att sitta vid ett bord tillverkat av eken som en gång stod på gårdsplanen, eller av asken som växte där barnen lekte. Då handlar det inte längre bara om att välja en träsort. Du får bevara en del av din egen plats och historia i en möbel som kan leva vidare i generationer.',
+        ),
+        image: await placeholder(
+          'Träd på en gård – hemmamiljö',
+          'platshallare-trad-pa-gard.jpg',
+          1600,
+          1200,
+        ),
+        imagePosition: 'right' as const,
+      },
+      {
+        blockType: 'textImage' as const,
+        body: richText(
+          'Som kund får du följa resan från stock till färdigt bord. Vi väljer ut virket tillsammans och går igenom hur skivan kan formas och hur bordet ska utformas. Under arbetets gång finns det möjlighet att vara delaktig och påverka olika beslut – från form och uttryck till ben och ytbehandling.',
+          'Det innebär att du inte bara väljer ett färdigt bord. Du är med och formar din egen möbel, med utgångspunkt i ett stycke trä som aldrig kommer att vara exakt likadant som något annat.',
+        ),
+      },
+      {
+        blockType: 'quote' as const,
+        quote: 'Från ett träd med en historia till ett bord med en framtid.',
+      },
+      ownTreeCta,
     ],
   },
   {
@@ -191,6 +334,77 @@ for (const page of pages) {
   await payload.create({
     collection: 'pages',
     data: { ...page, _status: 'published' as const },
+    context,
+  })
+  created++
+}
+
+// Exempelmöbler – så att galleriet har något att visa tills riktiga arbeten läggs upp
+const exampleProjects = [
+  {
+    title: 'Matsalsbord i alm',
+    slug: 'matsalsbord-i-alm',
+    furnitureType: 'matsalsbord',
+    woodTypes: ['alm'],
+    dimensions: '240 × 100 cm',
+    year: 2025,
+    treeStory: {
+      location: 'En gård i trakten',
+      age: 'ca 120 år',
+      reason: 'Almsjukan',
+      story: 'Exempeltext – ersätt med trädets riktiga historia.',
+    },
+    images: ['Matsalsbord i alm', 'Detalj: skivans kant'],
+  },
+  {
+    title: 'Konferensbord i ek',
+    slug: 'konferensbord-i-ek',
+    furnitureType: 'konferensbord',
+    woodTypes: ['ek'],
+    dimensions: '360 × 120 cm',
+    year: 2025,
+    treeStory: { age: 'ca 200 år', reason: 'Fälld i storm' },
+    images: ['Konferensbord i ek'],
+  },
+  {
+    title: 'Soffbord i ask',
+    slug: 'soffbord-i-ask',
+    furnitureType: 'soffbord',
+    woodTypes: ['ask'],
+    dimensions: '120 × 60 cm',
+    year: 2024,
+    images: ['Soffbord i ask'],
+  },
+]
+
+for (const example of exampleProjects) {
+  if (await findIdBySlug('projects', example.slug)) continue
+
+  const furnitureType = await findIdBySlug('furniture-types', example.furnitureType)
+  if (!furnitureType) continue
+  const woodTypes = (
+    await Promise.all(example.woodTypes.map((wood) => findIdBySlug('wood-types', wood)))
+  ).filter((id) => id !== undefined)
+  const images = []
+  for (const [i, label] of example.images.entries()) {
+    images.push(await placeholder(label, `platshallare-${example.slug}-${i + 1}.jpg`))
+  }
+
+  await payload.create({
+    collection: 'projects',
+    data: {
+      title: example.title,
+      slug: example.slug,
+      furnitureType,
+      woodTypes,
+      dimensions: example.dimensions,
+      year: example.year,
+      treeStory: example.treeStory,
+      images,
+      description: richText('Exempelmöbel – byt ut mot ett riktigt arbete.'),
+      featured: true,
+      _status: 'published',
+    },
     context,
   })
   created++
