@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 import { authenticatedOrPublished } from '../access'
 import { pageBlocks } from '../blocks'
 import { slug } from '../fields/slug'
+import { revalidatePage, revalidatePageDelete } from '../hooks/revalidatePage'
 import { paths, previewUrl } from '../lib/preview'
 
 export const Pages: CollectionConfig = {
@@ -16,6 +17,10 @@ export const Pages: CollectionConfig = {
   },
   access: {
     read: authenticatedOrPublished,
+  },
+  hooks: {
+    afterChange: [revalidatePage],
+    afterDelete: [revalidatePageDelete],
   },
   versions: {
     drafts: { autosave: { interval: 375 } },

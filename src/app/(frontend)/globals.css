@@ -51,3 +51,31 @@
     overflow: hidden;
   }
 }
+
+/* Rich text från Payload */
+@layer components {
+  .rich-text {
+    @apply space-y-5 leading-relaxed;
+  }
+  .rich-text h2 {
+    @apply pt-6 text-title text-ink;
+  }
+  .rich-text h3 {
+    @apply pt-4 text-2xl text-ink;
+  }
+  .rich-text a {
+    @apply underline decoration-brass underline-offset-4 transition-colors hover:text-brass-text;
+  }
+  .rich-text ul {
+    @apply list-disc space-y-2 pl-6;
+  }
+  .rich-text ol {
+    @apply list-decimal space-y-2 pl-6;
+  }
+  .rich-text blockquote {
+    @apply border-l-2 border-brass pl-6 font-serif text-2xl text-ink italic;
+  }
+  .rich-text strong {
+    @apply font-bold text-ink;
+  }
+}
