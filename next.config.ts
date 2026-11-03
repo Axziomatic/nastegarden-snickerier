@@ -17,8 +17,8 @@ const nextConfig: NextConfig = {
     ],
   },
   experimental: {
-    // Beställningsformulärets bilaga (max 4 MB) + övriga fält. Vercel tar emot max 4,5 MB.
-    serverActions: { bodySizeLimit: '4.5mb' },
+    // Beställningsformulärets bilaga (max 10 MB, src/lib/inquiryLimits.ts) + övriga fält
+    serverActions: { bodySizeLimit: '10.5mb' },
     // Appen har två root-layouts (sajten och admin), så adresser som ingen route
     // matchar behöver en egen 404-sida: src/app/global-not-found.tsx
     globalNotFound: true,

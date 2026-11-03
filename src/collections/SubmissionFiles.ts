@@ -14,7 +14,8 @@ export const SubmissionFiles: CollectionConfig = {
   },
   fields: [],
   upload: {
-    staticDir: 'submission-files',
+    // I produktion ligger filerna på Railway-volymen (SUBMISSION_FILES_DIR=/data/submission-files)
+    staticDir: process.env.SUBMISSION_FILES_DIR || 'submission-files',
     mimeTypes: ['image/*', 'application/pdf'],
   },
 }

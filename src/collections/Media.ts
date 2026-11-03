@@ -21,6 +21,8 @@ export const Media: CollectionConfig = {
     { name: 'caption', type: 'text', label: 'Bildtext' },
   ],
   upload: {
+    // I produktion ligger filerna på Railway-volymen (MEDIA_DIR=/data/media)
+    staticDir: process.env.MEDIA_DIR || 'media',
     mimeTypes: ['image/*'],
     focalPoint: true,
     adminThumbnail: 'thumbnail',

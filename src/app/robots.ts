@@ -2,8 +2,9 @@ import type { MetadataRoute } from 'next'
 import { serverURL } from '@/lib/preview'
 
 export default function robots(): MetadataRoute.Robots {
-  // Förhandsversioner på Vercel ska aldrig hamna i Google
-  if (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== 'production') {
+  // Sökmotorer släpps in först när sajten ligger på sin riktiga domän (ALLOW_INDEXING=true).
+  // Railways egen adress (*.up.railway.app) och lokala byggen ska inte hamna i Google.
+  if (process.env.ALLOW_INDEXING !== 'true') {
     return { rules: { userAgent: '*', disallow: '/' } }
   }
 
