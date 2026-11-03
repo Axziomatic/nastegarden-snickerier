@@ -4,7 +4,7 @@
 import { getPayload } from 'payload'
 import config from '../payload.config'
 import type { FurnitureType, WoodType } from '../payload-types'
-import { MAX_ATTACHMENT_BYTES } from './inquiryLimits'
+import { MAX_ATTACHMENT_BYTES, MAX_ATTACHMENT_MB } from './inquiryLimits'
 
 const MIN_FILL_TIME_MS = 3000
 
@@ -99,7 +99,8 @@ export async function submitInquiry(formData: FormData): Promise<InquiryState> {
   const file = formData.get('attachment')
   const attachment = file instanceof File && file.size > 0 ? file : null
   if (attachment) {
-    if (attachment.size > MAX_ATTACHMENT_BYTES) errors.attachment = 'Filen får vara högst 4 MB'
+    if (attachment.size > MAX_ATTACHMENT_BYTES)
+      errors.attachment = `Filen får vara högst ${MAX_ATTACHMENT_MB} MB`
     else if (!/^image\/|^application\/pdf$/.test(attachment.type))
       errors.attachment = 'Bifoga en bild eller en PDF'
   }

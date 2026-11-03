@@ -4,7 +4,11 @@ import { useActionState, useEffect, useRef, useState } from 'react'
 import { FurnitureIcon } from '@/components/icons/FurnitureIcon'
 import { Button } from '@/components/ui/Button'
 import type { FieldName } from '@/lib/inquiry'
-import { ACCEPTED_ATTACHMENT_TYPES, MAX_ATTACHMENT_BYTES } from '@/lib/inquiryLimits'
+import {
+  ACCEPTED_ATTACHMENT_TYPES,
+  MAX_ATTACHMENT_BYTES,
+  MAX_ATTACHMENT_MB,
+} from '@/lib/inquiryLimits'
 import type { FurnitureType, WoodType } from '@/payload-types'
 import { sendInquiry } from './actions'
 
@@ -295,7 +299,7 @@ export function InquiryForm({ furnitureTypes, woodTypes, prefill = {} }: Inquiry
           onChange={(event) => {
             const file = event.target.files?.[0]
             if (file && file.size > MAX_ATTACHMENT_BYTES) {
-              setFileError('Filen får vara högst 4 MB')
+              setFileError(`Filen får vara högst ${MAX_ATTACHMENT_MB} MB`)
               event.target.value = ''
             } else {
               setFileError(undefined)
@@ -307,7 +311,7 @@ export function InquiryForm({ furnitureTypes, woodTypes, prefill = {} }: Inquiry
           <FieldError id="attachment-error" error={errors.attachment ?? fileError} />
         ) : (
           <p id="attachment-hint" className="mt-2 text-sm text-ink-soft">
-            Bild eller PDF, högst 4 MB.
+            Bild eller PDF, högst {MAX_ATTACHMENT_MB} MB.
             {state.status === 'error' && ' Välj filen igen om du hade bifogat en.'}
           </p>
         )}
