@@ -7,6 +7,11 @@ import { siteName, siteTagline } from '@/lib/seo'
 import { cormorant, mulish } from './fonts'
 import './globals.css'
 
+// Skyddsnät: varje sida byggs om i bakgrunden om den är äldre än 5 minuter. Publicering i admin
+// uppdaterar direkt (src/hooks/revalidate.ts), men sidor som byggts om på servern sparas bara
+// på containerns disk – efter en omstart rättar sajten sig själv inom några minuter.
+export const revalidate = 300
+
 // Standard för sidor som inte sätter egen metadata (t.ex. 404). Övriga använder src/lib/metadata.ts.
 export const metadata: Metadata = {
   metadataBase: new URL(serverURL),

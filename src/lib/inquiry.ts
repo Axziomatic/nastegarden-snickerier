@@ -5,6 +5,7 @@ import { getPayload } from 'payload'
 import config from '../payload.config'
 import type { FurnitureType, WoodType } from '../payload-types'
 import { MAX_ATTACHMENT_BYTES, MAX_ATTACHMENT_MB } from './inquiryLimits'
+import { serverURL } from './preview'
 
 const MIN_FILL_TIME_MS = 3000
 
@@ -50,8 +51,6 @@ const maxLength: Record<TextField, number> = {
   ownTreeLocation: 200,
   ownTreeSpecies: 100,
 }
-
-const serverURL = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
 
 export async function submitInquiry(formData: FormData): Promise<InquiryState> {
   // Spamskydd: robotar fyller i det dolda fältet eller skickar direkt.

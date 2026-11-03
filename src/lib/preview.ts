@@ -1,4 +1,28 @@
-export const serverURL = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
+/**
+ * Sajtens adress utan avslutande snedstreck. En ogiltig adress (t.ex. "https://" när en
+ * Railway-referens är tom) stoppar bygget med ett tydligt fel i stället för att krascha
+ * längre fram utan förklaring.
+ */
+function resolveServerURL() {
+  const raw = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
+  const value = raw.replace(/\/+$/, '')
+  let valid = false
+  try {
+    const url = new URL(value)
+    valid = /^https?:$/.test(url.protocol) && Boolean(url.hostname)
+  } catch {
+    // ogiltig
+  }
+  if (!valid) {
+    throw new Error(
+      `NEXT_PUBLIC_SERVER_URL är inte en giltig adress: "${raw}". ` +
+        'Ange hela adressen, t.ex. https://snickerier.nastegarden.se',
+    )
+  }
+  return value
+}
+
+export const serverURL = resolveServerURL()
 
 /** URL som slår på draft mode och skickar vidare till sidan (se /next/preview) */
 export function previewUrl(path: string) {
