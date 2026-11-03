@@ -24,6 +24,11 @@ function resolveServerURL() {
 
 export const serverURL = resolveServerURL()
 
+/** Bara sökvägar på den egna sajten – skyddar omdirigeringar mot att skicka vidare till andra sajter */
+export function isInternalPath(path: string | null | undefined): path is string {
+  return Boolean(path && path.startsWith('/') && !path.startsWith('//') && !path.includes('\\'))
+}
+
 /** URL som slår på draft mode och skickar vidare till sidan (se /next/preview) */
 export function previewUrl(path: string) {
   return `${serverURL}/next/preview?path=${encodeURIComponent(path)}`
