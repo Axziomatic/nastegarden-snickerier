@@ -9,11 +9,26 @@
 // Migrationerna körs före bygget, precis som i CI, så att förrenderingen ser det nya schemat.
 import { spawnSync } from 'node:child_process'
 
-const databaseURL = process.env.DATABASE_PUBLIC_URL || process.env.DATABASE_URL
-if (!databaseURL) {
-  console.error('Saknar DATABASE_PUBLIC_URL (eller DATABASE_URL) – kan inte migrera och bygga.')
+const source = process.env.DATABASE_PUBLIC_URL ? 'DATABASE_PUBLIC_URL' : 'DATABASE_URL'
+const databaseURL = process.env[source]
+
+// En referens i Railway som inte hunnit fyllas i kan ge en halv sträng (t.ex. bara
+// "?sslmode=no-verify"). pg tolkar den då som värden "base" – stoppa hellre med ett tydligt fel.
+let host
+try {
+  const url = new URL(databaseURL ?? '')
+  if (!/^postgres(ql)?:$/.test(url.protocol) || !url.hostname) throw new Error()
+  host = `${url.hostname}:${url.port || 5432}`
+} catch {
+  console.error(
+    `${source} är inte en giltig postgresql://-adress. ` +
+      'Kontrollera variablerna i Railway (och att Postgres har publik åtkomst) och deploya om.',
+  )
   process.exit(1)
 }
+
+// Skriv bara ut värden och port – aldrig lösenordet
+console.log(`Databas för migrering och bygge: ${host} (från ${source})`)
 
 const env = { ...process.env, DATABASE_URL: databaseURL }
 
