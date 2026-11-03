@@ -10,7 +10,7 @@ Publika sajten och adminpanelen ligger i samma Next.js-app:
 ## Stack
 
 - [Next.js](https://nextjs.org) (App Router) + TypeScript
-- [Payload CMS 3](https://payloadcms.com) med Postgres (Supabase)
+- [Payload CMS 3](https://payloadcms.com) med Postgres (Supabase i dev, Railway i produktion)
 - [Tailwind CSS 4](https://tailwindcss.com)
 
 ## Kom igång
@@ -27,13 +27,14 @@ pnpm dev
 
 ## Skript
 
-| Kommando              | Vad det gör                                   |
-| --------------------- | --------------------------------------------- |
-| `pnpm dev`            | Startar dev-servern                           |
-| `pnpm build`          | Produktionsbygge                              |
-| `pnpm typecheck`      | TypeScript-kontroll                           |
-| `pnpm lint`           | ESLint                                        |
-| `pnpm generate:types` | Genererar `src/payload-types.ts` från config  |
+| Kommando              | Vad det gör                                        |
+| --------------------- | -------------------------------------------------- |
+| `pnpm dev`            | Startar dev-servern                                |
+| `pnpm build`          | Produktionsbygge                                   |
+| `pnpm build:railway`  | Migrering + bygge på Railway (se Drift)            |
+| `pnpm typecheck`      | TypeScript-kontroll                                |
+| `pnpm lint`           | ESLint                                             |
+| `pnpm generate:types` | Genererar `src/payload-types.ts` från config       |
 | `pnpm test`           | Integrations- (Vitest) och e2e-tester (Playwright) |
 
 ## Struktur
@@ -49,7 +50,47 @@ tests/            Vitest + Playwright
 assets/           källfiler: logotyper och design-mockups
 ```
 
+## Drift (Railway)
+
+Produktionen körs på [Railway](https://railway.com) i projektet `nastegarden` (EU West).
+Där finns två tjänster:
+
+- **web**: den här appen. Den deployas automatiskt från `main` när CI är grön.
+  Konfigurationen ligger i `railway.json`.
+- **Postgres**: Railways databas.
+
+Så här går en deploy till:
+
+1. **Bygge:** `pnpm build:railway` (`scripts/railway-build.mjs`) kör först `pnpm migrate` och
+   sedan `pnpm build`, båda mot databasens **publika** adress. Railways privata nät går inte
+   att nå under bygget, och bygget förrenderar sidor med data från Payload.
+2. **Start:** `pnpm start`. Appen ansluter via det privata nätet.
+3. **Healthcheck:** `/` måste svara innan trafiken flyttas till den nya versionen.
+
+Uppladdade filer ligger på en **volym** som är monterad på `/data` i tjänsten web.
+Volymen gör att varje deploy ger några sekunders avbrott, och tjänsten kan bara köras på en
+instans.
+
+### Miljövariabler i tjänsten web
+
+| Variabel                       | Värde                                                            |
+| ------------------------------ | ---------------------------------------------------------------- |
+| `DATABASE_URL`                 | `${{Postgres.DATABASE_URL}}` (privat)                            |
+| `DATABASE_PUBLIC_URL`          | `${{Postgres.DATABASE_PUBLIC_URL}}` (bara bygget)                |
+| `PAYLOAD_SECRET`               | egen, lång slumpsträng. Inte samma som i dev                     |
+| `NEXT_PUBLIC_SERVER_URL`       | sajtens adress, utan `/` på slutet. Kräver ny deploy vid ändring |
+| `MEDIA_DIR`                    | `/data/media`                                                    |
+| `SUBMISSION_FILES_DIR`         | `/data/submission-files`                                         |
+| `ALLOW_INDEXING`               | `true` först när den riktiga domänen är på plats                 |
+| `RESEND_API_KEY`, `EMAIL_FROM` | när avsändardomänen är verifierad                                |
+
+### Schemaändringar
+
+Kör `pnpm migrate:create <namn>` lokalt och committa migrationen. Den körs automatiskt
+vid nästa deploy. Migrationerna körs innan den nya versionen är igång, så de ska bara
+**lägga till** saker. Ta bort kolumner först i en senare release.
+
 ## Git
 
-- `main` (produktion) ← `dev` (staging) ← feature-branches via PR
+- `main` (produktion, deployas till Railway) ← `dev` ← feature-branches via PR
 - Commits enligt [Conventional Commits](https://www.conventionalcommits.org): `feat:`, `fix:`, `chore:`, `docs:`

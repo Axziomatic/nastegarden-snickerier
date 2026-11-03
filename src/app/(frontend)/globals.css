@@ -1,3 +1,81 @@
 @import 'tailwindcss';
 
-/* Design-tokens läggs till i steg 3 (design-system) */
+@theme {
+  /* Ytor */
+  --color-cream: #fbfaf7; /* sidbakgrund */
+  --color-sand: #e5e0d7; /* sektioner och paneler */
+  --color-line: #d8d2c7; /* kanter och avdelare */
+  --color-night: #111111; /* navigering och mörka sektioner */
+
+  /* Text */
+  --color-ink: #1c1a17; /* rubriker och brödtext */
+  --color-ink-soft: #5c554b; /* ingresser och sekundär text */
+
+  /* Mässing från logotypen. `brass` klarar inte 4.5:1 som liten text på ljus
+     bakgrund – använd `brass-text` för text på cream/sand. */
+  --color-brass: #ac8b61;
+  --color-brass-text: #7a5c36;
+
+  --text-display: clamp(2.75rem, 2rem + 3.5vw, 4.75rem);
+  --text-display--line-height: 1.05;
+  --text-title: clamp(2rem, 1.6rem + 1.8vw, 3rem);
+  --text-title--line-height: 1.1;
+
+  --tracking-eyebrow: 0.2em;
+}
+
+/* --font-cormorant och --font-mulish sätts av next/font i layout.tsx */
+@theme inline {
+  --font-serif: var(--font-cormorant), Georgia, 'Times New Roman', serif;
+  --font-sans: var(--font-mulish), system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-cream font-sans text-ink antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-serif font-normal;
+  }
+
+  ::selection {
+    @apply bg-brass text-cream;
+  }
+
+  /* Lås scroll bakom öppen mobilmeny */
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+}
+
+/* Rich text från Payload */
+@layer components {
+  .rich-text {
+    @apply space-y-5 leading-relaxed;
+  }
+  .rich-text h2 {
+    @apply pt-6 text-title text-ink;
+  }
+  .rich-text h3 {
+    @apply pt-4 text-2xl text-ink;
+  }
+  .rich-text a {
+    @apply underline decoration-brass underline-offset-4 transition-colors hover:text-brass-text;
+  }
+  .rich-text ul {
+    @apply list-disc space-y-2 pl-6;
+  }
+  .rich-text ol {
+    @apply list-decimal space-y-2 pl-6;
+  }
+  .rich-text blockquote {
+    @apply border-l-2 border-brass pl-6 font-serif text-2xl text-ink italic;
+  }
+  .rich-text strong {
+    @apply font-bold text-ink;
+  }
+}
