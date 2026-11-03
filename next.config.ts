@@ -22,6 +22,8 @@ const nextConfig: NextConfig = {
     // Appen har två root-layouts (sajten och admin), så adresser som ingen route
     // matchar behöver en egen 404-sida: src/app/global-not-found.tsx
     globalNotFound: true,
+    // Antal workers i bygget. Railway sätter 1 (scripts/railway-build.mjs), annars Nexts standard.
+    ...(process.env.NEXT_BUILD_CPUS ? { cpus: Number(process.env.NEXT_BUILD_CPUS) } : {}),
   },
   // Delningsbilden läser typsnitt och monogram från disk – se till att de följer med vid deploy
   outputFileTracingIncludes: {
