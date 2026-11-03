@@ -62,10 +62,21 @@ Där finns två tjänster:
 Så här går en deploy till:
 
 1. **Bygge:** `pnpm build:railway` (`scripts/railway-build.mjs`) kör först `pnpm migrate` och
-   sedan `pnpm build`, båda mot databasens **publika** adress. Railways privata nät går inte
-   att nå under bygget, och bygget förrenderar sidor med data från Payload.
+   sedan `next build` (med en worker och 3 GB heap), båda mot databasens **publika** adress.
+   Railways privata nät går inte att nå under bygget, och bygget förrenderar sidor med data
+   från Payload.
 2. **Start:** `pnpm start`. Appen ansluter via det privata nätet.
 3. **Healthcheck:** `/` måste svara innan trafiken flyttas till den nya versionen.
+
+Bygg- och startkommandot står både i `railway.json` och i tjänstens Settings
+(Custom Build/Start Command). En gång lästes `railway.json` inte, och då föll bygget tillbaka
+på `pnpm run build`.
+
+**Byggcachen är avstängd (`NO_CACHE=1`).** Railpack återanvänder ett byggsteg när koden inte har
+ändrats. Bygget beror också på innehållet i databasen, så en redeploy gav annars tillbaka
+gamla förrenderade sidor. Sidor som byggs om efter en publicering sparas bara på containerns
+disk. Därför byggs alla sidor dessutom om i bakgrunden när de är äldre än 5 minuter
+(`revalidate` i `src/app/(frontend)/layout.tsx`).
 
 Uppladdade filer ligger på en **volym** som är monterad på `/data` i tjänsten web.
 Volymen gör att varje deploy ger några sekunders avbrott, och tjänsten kan bara köras på en
@@ -82,6 +93,7 @@ instans.
 | `MEDIA_DIR`                    | `/data/media`                                                    |
 | `SUBMISSION_FILES_DIR`         | `/data/submission-files`                                         |
 | `ALLOW_INDEXING`               | `true` först när den riktiga domänen är på plats                 |
+| `NO_CACHE`                     | `1`: stänger av Railpacks byggcache (se ovan)                    |
 | `RESEND_API_KEY`, `EMAIL_FROM` | när avsändardomänen är verifierad                                |
 
 ### Schemaändringar
