@@ -1,5 +1,5 @@
 import { serverURL } from '@/lib/preview'
-import { siteName, siteTagline } from '@/lib/seo'
+import { cleanTagline, siteName } from '@/lib/seo'
 import { getSettings } from '@/lib/settings'
 
 /**
@@ -14,7 +14,7 @@ export async function LocalBusinessJsonLd() {
     '@context': 'https://schema.org',
     '@type': 'LocalBusiness',
     name: siteName,
-    description: `${siteTagline}.`,
+    description: `${cleanTagline(settings.tagline)}.`,
     url: serverURL,
     logo: `${serverURL}/brand/logo.png`,
     image: `${serverURL}/brand/stamp.png`,

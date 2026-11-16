@@ -3,6 +3,7 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { Container } from '@/components/ui/Container'
 import { mainNav } from '@/lib/navigation'
+import { cleanTagline } from '@/lib/seo'
 import { getSettings, platformLabel } from '@/lib/settings'
 import { site } from '@/lib/site'
 
@@ -28,7 +29,7 @@ export async function SiteFooter() {
       <Container className="grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <Image src="/brand/stamp.png" alt="" width={240} height={240} className="h-24 w-24" />
-          <p className="mt-6 font-serif text-xl">{site.tagline}</p>
+          <p className="mt-6 font-serif text-xl">{cleanTagline(settings.tagline)}.</p>
         </div>
 
         <FooterColumn title="Meny">

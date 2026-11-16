@@ -18,7 +18,7 @@ import { Users } from './collections/Users'
 import { WoodTypes } from './collections/WoodTypes'
 import { Settings } from './globals/Settings'
 import { serverURL } from './lib/preview'
-import { seoDefaults } from './lib/seo'
+import { cleanTagline, seoDefaults } from './lib/seo'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -80,7 +80,11 @@ export default buildConfig({
     // Fälten läggs till manuellt som flik (src/fields/seo.ts); pluginet står för
     // "Generera"-knapparna och förhandsvisningen av Google-resultatet
     seoPlugin({
-      generateTitle: ({ doc, collectionSlug }) => seoDefaults(collectionSlug, doc)?.title ?? '',
+      generateTitle: async ({ doc, collectionSlug, req }) => {
+        // Startsidans titel innehåller sloganen från Inställningar
+        const { tagline } = await req.payload.findGlobal({ slug: 'settings', depth: 0, req })
+        return seoDefaults(collectionSlug, doc, cleanTagline(tagline))?.title ?? ''
+      },
       generateDescription: ({ doc, collectionSlug }) =>
         seoDefaults(collectionSlug, doc)?.description ?? '',
       generateURL: ({ doc, collectionSlug }) =>
