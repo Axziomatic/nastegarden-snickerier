@@ -11,10 +11,14 @@ import { MobileMenu } from './MobileMenu'
 type HomeHeroProps = {
   /** Sidor → Startsida → Hero → Bild */
   image?: Page['hero']['image']
+  /** Sidor → Startsida → Hero → Logotyp. Tomt = standardloggan i public/brand. */
+  logo?: Page['hero']['logo']
 }
 
+const logoClass = 'relative h-auto w-56 sm:w-72'
+
 /** Startsidans header: bakgrundsbild med logotyp och ikonmeny under */
-export async function HomeHero({ image }: HomeHeroProps) {
+export async function HomeHero({ image, logo }: HomeHeroProps) {
   const { email, phone } = await getSettings()
 
   return (
@@ -34,14 +38,23 @@ export async function HomeHero({ image }: HomeHeroProps) {
           />
         )}
         <div className="absolute inset-0 bg-gradient-to-b from-night/40 via-night/10 to-night/60" />
-        <Image
-          src="/brand/logo.png"
-          alt="Nästegården Snickerier"
-          width={320}
-          height={192}
-          priority
-          className="relative h-auto w-56 sm:w-72"
-        />
+        {logo && typeof logo === 'object' ? (
+          <PayloadImage
+            resource={logo}
+            sizes="(min-width: 640px) 288px, 224px"
+            priority
+            className={logoClass}
+          />
+        ) : (
+          <Image
+            src="/brand/logo.png"
+            alt="Nästegården Snickerier"
+            width={320}
+            height={192}
+            priority
+            className={logoClass}
+          />
+        )}
         <MobileMenu contact={{ email, phone }} className="absolute top-4 right-5 md:hidden" />
       </div>
 

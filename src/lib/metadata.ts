@@ -77,12 +77,17 @@ export function buildMetadata({
 export function pageMetadata(
   page: Page | null,
   fallback: { slug: string; title: string },
-  imageTitle?: string,
+  options: {
+    /** Rubrik i den genererade delningsbilden (standard: sidans titel) */
+    imageTitle?: string
+    /** Startsidans titel är "Nästegården Snickerier – <slogan>" */
+    tagline?: string
+  } = {},
 ): Metadata {
   return buildMetadata({
     meta: page?.meta,
-    defaults: pageSeoDefaults(page ?? fallback),
+    defaults: pageSeoDefaults(page ?? fallback, options.tagline),
     fallbackImage: page?.hero.image,
-    imageTitle: imageTitle ?? page?.title ?? fallback.title,
+    imageTitle: options.imageTitle ?? page?.title ?? fallback.title,
   })
 }

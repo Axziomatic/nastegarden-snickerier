@@ -412,12 +412,36 @@ for (const example of exampleProjects) {
       treeStory: example.treeStory,
       images,
       description: richText('Exempelmöbel – byt ut mot ett riktigt arbete.'),
-      featured: true,
       _status: 'published',
     },
     context,
   })
   created++
+}
+
+// Utvalda arbeten på startsidan – bara om inget är valt än
+{
+  const { docs } = await payload.find({
+    collection: 'pages',
+    where: { slug: { equals: 'startsida' } },
+    limit: 1,
+    depth: 0,
+  })
+  const home = docs[0]
+  if (home && !home.featured?.projects?.length) {
+    const projectIds = (
+      await Promise.all(exampleProjects.map((example) => findIdBySlug('projects', example.slug)))
+    ).filter((id) => id !== undefined)
+    if (projectIds.length > 0) {
+      await payload.update({
+        collection: 'pages',
+        id: home.id,
+        data: { featured: { projects: projectIds.slice(0, 3) } },
+        context,
+      })
+      created++
+    }
+  }
 }
 
 // Inställningar – platshållare tills ägaren fyller i riktiga uppgifter

@@ -5,7 +5,13 @@ import type { Page, Project, WoodType } from '../payload-types'
 import { paths } from './preview'
 
 export const siteName = 'Nästegården Snickerier'
-export const siteTagline = 'Handbyggda bord i massivt trä'
+/** Reserv om Inställningar → Allmänt → Slogan är tom */
+export const defaultTagline = 'Handbyggda möbler i massivt trä'
+
+/** Sloganen utan avslutande punkt (för titlar). Lägg till punkt själv där det ska vara en mening. */
+export function cleanTagline(tagline: string | null | undefined) {
+  return tagline?.trim().replace(/\.+$/, '') || defaultTagline
+}
 
 /** Google visar ungefär 155 tecken av beskrivningen */
 export function truncate(text: string, max = 155) {
@@ -30,10 +36,10 @@ export function richTextToPlain(data: { root: unknown } | null | undefined): str
 
 type SeoDefaults = { title: string; description: string; path: string }
 
-export function pageSeoDefaults(page: Partial<Page>): SeoDefaults {
+export function pageSeoDefaults(page: Partial<Page>, tagline = defaultTagline): SeoDefaults {
   const isHome = page.slug === 'startsida'
   return {
-    title: isHome ? `${siteName} – ${siteTagline}` : `${page.title ?? ''} – ${siteName}`,
+    title: isHome ? `${siteName} – ${tagline}` : `${page.title ?? ''} – ${siteName}`,
     description: truncate(page.hero?.lead ?? ''),
     path: paths.page(page.slug),
   }
@@ -55,10 +61,14 @@ export function projectSeoDefaults(project: Partial<Project>): SeoDefaults {
   }
 }
 
-export function seoDefaults(collectionSlug: string | undefined, doc: unknown): SeoDefaults | null {
+export function seoDefaults(
+  collectionSlug: string | undefined,
+  doc: unknown,
+  tagline?: string,
+): SeoDefaults | null {
   switch (collectionSlug) {
     case 'pages':
-      return pageSeoDefaults(doc as Partial<Page>)
+      return pageSeoDefaults(doc as Partial<Page>, tagline)
     case 'wood-types':
       return woodTypeSeoDefaults(doc as Partial<WoodType>)
     case 'projects':
