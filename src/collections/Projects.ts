@@ -14,7 +14,7 @@ export const Projects: CollectionConfig = {
   admin: {
     group: 'Innehåll',
     useAsTitle: 'title',
-    defaultColumns: ['title', 'furnitureType', 'featured', '_status', 'updatedAt'],
+    defaultColumns: ['title', 'furnitureType', '_status', 'updatedAt'],
     livePreview: { url: ({ data }) => previewUrl(paths.project(data?.slug)) },
     preview: (doc) => previewUrl(paths.project(doc?.slug as string)),
   },
@@ -111,13 +111,6 @@ export const Projects: CollectionConfig = {
       admin: { position: 'sidebar', placeholder: 't.ex. 240 × 100 cm' },
     },
     { name: 'year', type: 'number', label: 'År', admin: { position: 'sidebar' } },
-    {
-      name: 'featured',
-      type: 'checkbox',
-      label: 'Visa på startsidan',
-      defaultValue: false,
-      admin: { position: 'sidebar' },
-    },
     slug(),
   ],
 }

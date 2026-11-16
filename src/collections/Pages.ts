@@ -1,4 +1,4 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig, Condition } from 'payload'
 import { authenticatedOrPublished } from '../access'
 import { pageBlocks } from '../blocks'
 import { seoTab } from '../fields/seo'
@@ -7,6 +7,12 @@ import { unpublishedNotice } from '../fields/unpublishedNotice'
 import { revalidateOnPublish } from '../hooks/revalidate'
 import { paths, previewUrl } from '../lib/preview'
 import type { Page } from '../payload-types'
+
+/** Fält som bara gäller startsidan */
+const isHomePage: Condition = (data) => data?.slug === 'startsida'
+
+/** Visas på startsidan om fälten lämnas tomma */
+export const featuredDefaults = { eyebrow: 'Möbler', heading: 'Utvalda arbeten' }
 
 export const Pages: CollectionConfig = {
   slug: 'pages',
@@ -47,6 +53,53 @@ export const Pages: CollectionConfig = {
               admin: {
                 description:
                   'Stor bild överst på sidan. På startsidan ligger den bakom logotypen – välj en bred bild, minst 2400 px.',
+              },
+            },
+            {
+              name: 'logo',
+              type: 'upload',
+              relationTo: 'media',
+              label: 'Logotyp',
+              admin: {
+                condition: isHomePage,
+                description:
+                  'Visas mitt på hero-bilden. Använd en PNG med genomskinlig bakgrund, gärna minst 600 px bred. Lämnas fältet tomt visas standardloggan.',
+              },
+            },
+          ],
+        },
+        {
+          name: 'featured',
+          label: 'Utvalda arbeten',
+          admin: { condition: isHomePage },
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'eyebrow',
+                  type: 'text',
+                  label: 'Etikett',
+                  admin: { placeholder: featuredDefaults.eyebrow },
+                },
+                {
+                  name: 'heading',
+                  type: 'text',
+                  label: 'Rubrik',
+                  admin: { placeholder: featuredDefaults.heading },
+                },
+              ],
+            },
+            {
+              name: 'projects',
+              type: 'relationship',
+              relationTo: 'projects',
+              hasMany: true,
+              maxRows: 3,
+              label: 'Möbler',
+              admin: {
+                description:
+                  'Välj upp till tre möbler att visa på startsidan. Dra för att ändra ordningen. Väljer du inga visas inte avsnittet alls. Opublicerade möbler syns bara i förhandsgranskningen.',
               },
             },
           ],

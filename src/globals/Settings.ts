@@ -1,6 +1,7 @@
 import { revalidatePath } from 'next/cache'
 import type { GlobalAfterChangeHook, GlobalConfig } from 'payload'
 import { anyone, authenticated } from '../access'
+import { defaultTagline } from '../lib/seo'
 
 // Header och footer läser inställningarna på alla sidor
 const revalidateLayout: GlobalAfterChangeHook = ({ doc, req: { payload, context } }) => {
@@ -34,6 +35,21 @@ export const Settings: GlobalConfig = {
     {
       type: 'tabs',
       tabs: [
+        {
+          label: 'Allmänt',
+          fields: [
+            {
+              name: 'tagline',
+              type: 'text',
+              label: 'Slogan',
+              defaultValue: `${defaultTagline}.`,
+              admin: {
+                description:
+                  'Visas i sidfoten under stämpeln och i startsidans titel (webbläsarfliken och Googles sökresultat).',
+              },
+            },
+          ],
+        },
         {
           label: 'Kontakt',
           fields: [

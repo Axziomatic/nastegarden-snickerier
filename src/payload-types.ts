@@ -148,6 +148,18 @@ export interface Page {
      * Stor bild överst på sidan. På startsidan ligger den bakom logotypen – välj en bred bild, minst 2400 px.
      */
     image?: (number | null) | Media;
+    /**
+     * Visas mitt på hero-bilden. Använd en PNG med genomskinlig bakgrund, gärna minst 600 px bred. Lämnas fältet tomt visas standardloggan.
+     */
+    logo?: (number | null) | Media;
+  };
+  featured?: {
+    eyebrow?: string | null;
+    heading?: string | null;
+    /**
+     * Välj upp till tre möbler att visa på startsidan. Dra för att ändra ordningen. Väljer du inga visas inte avsnittet alls. Opublicerade möbler syns bara i förhandsgranskningen.
+     */
+    projects?: (number | Project)[] | null;
   };
   layout?: (TextImageBlock | QuoteBlock | GalleryBlock | CallToActionBlock)[] | null;
   meta?: {
@@ -213,75 +225,6 @@ export interface Media {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "TextImageBlock".
- */
-export interface TextImageBlock {
-  eyebrow?: string | null;
-  heading?: string | null;
-  body: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  };
-  /**
-   * Valfri – utan bild visas texten i en smalare spalt
-   */
-  image?: (number | null) | Media;
-  imagePosition?: ('right' | 'left') | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'textImage';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "QuoteBlock".
- */
-export interface QuoteBlock {
-  quote: string;
-  author?: string | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'quote';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "GalleryBlock".
- */
-export interface GalleryBlock {
-  heading?: string | null;
-  images: (number | Media)[];
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'gallery';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "CallToActionBlock".
- */
-export interface CallToActionBlock {
-  heading: string;
-  body?: string | null;
-  buttonLabel: string;
-  /**
-   * En sida på sajten (t.ex. /bestallning) eller en hel adress (https://…)
-   */
-  href: string;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'callToAction';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "projects".
  */
 export interface Project {
@@ -328,7 +271,6 @@ export interface Project {
   woodTypes?: (number | WoodType)[] | null;
   dimensions?: string | null;
   year?: number | null;
-  featured?: boolean | null;
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
    */
@@ -420,6 +362,75 @@ export interface WoodType {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TextImageBlock".
+ */
+export interface TextImageBlock {
+  eyebrow?: string | null;
+  heading?: string | null;
+  body: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  /**
+   * Valfri – utan bild visas texten i en smalare spalt
+   */
+  image?: (number | null) | Media;
+  imagePosition?: ('right' | 'left') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'textImage';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "QuoteBlock".
+ */
+export interface QuoteBlock {
+  quote: string;
+  author?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'quote';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "GalleryBlock".
+ */
+export interface GalleryBlock {
+  heading?: string | null;
+  images: (number | Media)[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'gallery';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CallToActionBlock".
+ */
+export interface CallToActionBlock {
+  heading: string;
+  body?: string | null;
+  buttonLabel: string;
+  /**
+   * En sida på sajten (t.ex. /bestallning) eller en hel adress (https://…)
+   */
+  href: string;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'callToAction';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -605,6 +616,14 @@ export interface PagesSelect<T extends boolean = true> {
         heading?: T;
         lead?: T;
         image?: T;
+        logo?: T;
+      };
+  featured?:
+    | T
+    | {
+        eyebrow?: T;
+        heading?: T;
+        projects?: T;
       };
   layout?:
     | T
@@ -700,7 +719,6 @@ export interface ProjectsSelect<T extends boolean = true> {
   woodTypes?: T;
   dimensions?: T;
   year?: T;
-  featured?: T;
   generateSlug?: T;
   slug?: T;
   updatedAt?: T;
@@ -906,6 +924,10 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
  */
 export interface Setting {
   id: number;
+  /**
+   * Visas i sidfoten under stämpeln och i startsidans titel (webbläsarfliken och Googles sökresultat).
+   */
+  tagline?: string | null;
   email: string;
   phone?: string | null;
   /**
@@ -934,6 +956,7 @@ export interface Setting {
  * via the `definition` "settings_select".
  */
 export interface SettingsSelect<T extends boolean = true> {
+  tagline?: T;
   email?: T;
   phone?: T;
   streetAddress?: T;
